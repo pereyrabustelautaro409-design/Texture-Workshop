@@ -1,5 +1,6 @@
 #include "./headers/TWSPackInfo.hpp"
 #include "./headers/TWSPackCell.hpp"
+#include "../header/packpath.hpp"
 
 bool TWSPackInfo::init(TWSPack* tp)
 {
@@ -128,7 +129,7 @@ bool TWSPackInfo::init(TWSPack* tp)
     texturePack->downloadingIndicatorInfoPage->m_touchLogic->setVisible(false);
     texturePack->downloadingIndicatorInfoPage->setVisible(false);
 
-    if (std::filesystem::exists(fmt::format("{}/packs/{}.zip", Loader::get()->getInstalledMod("geode.texture-loader")->getConfigDir(), texturePack->TPName))) {
+    if (twsPackPath(texturePack->TPName).exists()) {
         if (texturePack->TPVersion != Mod::get()->getSavedValue<std::string>(texturePack->TPName)) {
             nameLabel->setColor({ 181, 219, 255 });
             tpDelete->setVisible(false);
@@ -160,8 +161,9 @@ void TWSPackInfo::onDelete(CCObject* sender) {
         "Nope", "Yeah",
         [this](auto, bool btn2) {
             if (btn2) {
-                std::string fileName = fmt::format("{}/packs/{}.zip", Loader::get()->getInstalledMod("geode.texture-loader")->getConfigDir(), texturePack->TPName);
-                std::filesystem::remove(fileName);
+                if (auto res = asp::fs::removeFile(twsPackPath(texturePack->TPName)); !res) {
+                    log::warn("Failed to delete {}: {}", texturePack->TPName, res.unwrapErr());
+                }
                 Notification::create(fmt::format("Deleted {}!", texturePack->TPName), CCSprite::createWithSpriteFrameName("GJ_completesIcon_001.png"))->show();
                 nameLabel->setColor({ 255, 255, 255 });
                 tpDelete->setVisible(false);

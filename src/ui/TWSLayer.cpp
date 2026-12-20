@@ -266,13 +266,15 @@ bool TWSLayer::init() {
     inp->setPosition(ccp(18, 208));
     inp->hideBG();
     inp->setScale(0.7); // this is so fucking scuffed dude but i guess it works
-    auto inputNode = inp->getInputNode();
-    inputNode->setTag(12);
-    inputNode->setPositionY(inputNode->getPositionY() - 5);
-    inputNode->setPositionX(5);
-    inputNode->m_textLabel->setAnchorPoint(ccp(0, 0.5));
-    inputNode->m_textLabel->setScale(0.6);
-    inp->setDelegate(this);
+    // Geode v6: TextInput no longer wraps a CCTextInputNode (getInputNode()/m_textLabel are gone),
+    // so the old manual label tweaks are done through the new TextInput API.
+    inp->setTag(12);
+    inp->setAlignment(Label::Alignment::Left);
+    inp->setPadding(ccp(5, 0));
+    inp->setFontScale(0.6f);
+    inp->setCallback([this](std::string const& value) {
+        this->onSearchChanged(value);
+    });
     inp->setCommonFilter(CommonFilter::Any);
 
     filterPopdown = CCSprite::createWithSpriteFrameName("TWS_FiltersPopdown.png"_spr);
@@ -289,11 +291,12 @@ bool TWSLayer::init() {
 
     creatorInp = TextInput::create(85, "Creator", "bigFont.fnt");
     creatorInp->setTag(13);
-    creatorInp->setDelegate(this);
+    creatorInp->setCallback([this](std::string const& value) {
+        this->onCreatorChanged(value);
+    });
     creatorInp->setCommonFilter(CommonFilter::Any);
     creatorInp->setScale(0.675);
     filterMenu->addChild(creatorInp);
-    creatorInp->getInputNode()->setTag(13);
     creatorInp->setPositionX(113);
     creatorInp->setZOrder(1);
 
@@ -741,19 +744,18 @@ void TWSLayer::keyBackClicked() {
     onClose(nullptr);
 }
 
-void TWSLayer::textChanged(CCTextInputNode* node) {
-    if (node->getTag() == 12) {
-        boobs::search = inp->getString();
+void TWSLayer::onSearchChanged(std::string const& value) {
+    boobs::search = value;
 
-        this->unschedule(schedule_selector(TWSLayer::doThingIdrk));
-        this->scheduleOnce(schedule_selector(TWSLayer::doThingIdrk), 1.5f);    
-    } else if (node->getTag() == 13) {
-        boobs::creatorSearch = creatorInp->getString();
+    this->unschedule(schedule_selector(TWSLayer::doThingIdrk));
+    this->scheduleOnce(schedule_selector(TWSLayer::doThingIdrk), 1.5f);
+}
 
-        this->unschedule(schedule_selector(TWSLayer::doThingIdrk));
-        this->scheduleOnce(schedule_selector(TWSLayer::doThingIdrk), 1.5f);   
-    }
+void TWSLayer::onCreatorChanged(std::string const& value) {
+    boobs::creatorSearch = value;
 
+    this->unschedule(schedule_selector(TWSLayer::doThingIdrk));
+    this->scheduleOnce(schedule_selector(TWSLayer::doThingIdrk), 1.5f);
 }
 
 void TWSLayer::doThingIdrk(float) {

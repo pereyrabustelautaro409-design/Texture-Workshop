@@ -8,7 +8,7 @@ using namespace geode::prelude;
 
 #include "../../tps/headers/TWSPack.hpp"
 
-class TWSLayer : public cocos2d::CCLayer, TextInputDelegate {
+class TWSLayer : public cocos2d::CCLayer {
 protected:
     CCLayerGradient* m_background;
     void parseJson(std::string str);
@@ -49,7 +49,9 @@ protected:
 
     //int page = 1;
 
-    virtual void textChanged(CCTextInputNode* p0);
+    // Geode v6: TextInputDelegate is gone, TextInput uses callbacks
+    void onSearchChanged(std::string const& value);
+    void onCreatorChanged(std::string const& value);
 
     ~TWSLayer();
     

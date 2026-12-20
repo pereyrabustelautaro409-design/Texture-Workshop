@@ -4,6 +4,7 @@ using namespace geode::prelude;
 #include "../ui/headers/TWSPackCell.hpp"
 #include "../ui/headers/TWSPackInfo.hpp"
 #include "../header/boobs.hpp"
+#include "../header/packpath.hpp"
 
 void TWSPack::downloadTP() {
     isDownloading = true;
@@ -39,7 +40,7 @@ void TWSPack::downloadTP() {
             }
 
             if (res.ok()) {
-                if(res.into(fmt::format("{}/packs/{}.zip", Loader::get()->getInstalledMod("geode.texture-loader")->getConfigDir(), TPName))) {
+                if(res.into(twsPackPath(TPName))) {
                     Notification::create("Download Complete!", CCSprite::createWithSpriteFrameName("GJ_completesIcon_001.png"));
                     downloadSuccessful = true;
                     isDownloading = false;
